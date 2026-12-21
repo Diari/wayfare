@@ -163,6 +163,11 @@ svg.i { width: 18px; height: 18px; fill: currentColor; flex: none; }
   function triggerId() { return S.priv && S.priv.agent && S.priv.agent.triggerId; }
   function latest() { var b = null; Object.keys(S.requests).forEach(function (k) { var r = S.requests[k]; if (!b || r.createdAt > b.createdAt) b = r; }); return b; }
   var REQ = { queued: "Sending to Claude…", sent: "Claude is checking prices. This page updates in a few minutes.", running: "Claude is checking prices…", done: "Done.", failed: "Failed." };
+  function reason(e) {
+    var m = e && typeof e.message === "string" ? e.message.replace(/\s+/g, " ").trim() : "";
+    return m ? " Reason: " + (m.length > 240 ? m.slice(0, 240) + "…" : m) : "";
+  }
+  function taskUrl() { var t = triggerId(); return /^trig_[A-Za-z0-9]+$/.test(t || "") ? "https://claude.ai/code/routines/" + t : null; }
   function ask() {
     var rid = "r" + Date.now().toString(36);
     var req = { kind: "plan", slug: S.plan.id, alertId: null, params: {}, status: "queued", createdAt: nowIso() };
@@ -177,7 +182,8 @@ svg.i { width: 18px; height: 18px; fill: currentColor; flex: none; }
       var code = e && e.code;
       var msg = code === "server_not_connected" ? "Claude Code Remote is not connected for this account."
         : code === "approval_required" || code === "not_in_manifest" ? "This page needs your approval to start Claude tasks. Try again and choose Allow."
-        : "Could not reach Claude. Try again in a moment.";
+        : code === "tool_error" ? "The price check task could not start." + reason(e)
+        : "Could not reach Claude. Try again in a moment." + reason(e);
       S.requests[rid] = Object.assign({}, req, { status: "failed", message: msg });
       S.db.doc("requests/" + rid).set(S.requests[rid]).catch(function () {});
       render();
@@ -298,6 +304,7 @@ svg.i { width: 18px; height: 18px; fill: currentColor; flex: none; }
       var r = latest(), busy = r && (r.status === "queued" || r.status === "sent" || r.status === "running");
       tb.appendChild(el("div", { class: "row" }, [el("button", { class: "btn", type: "button", disabled: busy, text: "Check prices now", on: { click: ask } })]));
       if (r) tb.appendChild(el("div", { class: "status" + (r.status === "failed" ? " err" : ""), role: "status", text: (REQ[r.status] || r.status) + (r.message ? " " + r.message : "") }));
+      if (r && r.status === "failed" && taskUrl()) tb.appendChild(el("div", { class: "foot-links" }, [link(taskUrl(), "Open the price check task")]));
     }
     tb.hidden = !tb.childNodes.length;
     main.textContent = "";

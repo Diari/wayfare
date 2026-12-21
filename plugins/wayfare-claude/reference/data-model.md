@@ -19,7 +19,7 @@ Home page database (rules: everything owner-only):
 | `private/profile`  | Travel profile |
 | `private/bookings` | `{bookings: [...]}` every booking, with codes and prices |
 | `private/fares`    | `{results: [...], checkedAt}` from the last fare check |
-| `private/agent`    | `{triggerId, dailyTriggerId, repo}`: the "Wayfare agent" and "Wayfare daily check" tasks, and where scheduled runs can fetch the plugin |
+| `private/agent`    | `{triggerId, dailyTriggerId, scannerTriggerId, scannerRoutineId, repo}`: the "Wayfare agent" and "Wayfare daily check" tasks, the task the plan pages' button starts, the daily price scanner routine, and where scheduled runs can fetch the plugin |
 | `private/status`   | `{results: [...], checkedAt}`: live flight status records (see "Status record") |
 | `private/chats`    | `{chats: {"<slug>": {triggerId, url, createdAt}}}`: trip chats made with `/wayfare:trip` |
 | `private/weather`  | `{days: [{city, date, hi, lo, code, rain, kind}], places, checkedAt}` from `scripts/weather.py`; `kind` is `forecast` (next 16 days) or `lastYear` |

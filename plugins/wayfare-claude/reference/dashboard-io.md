@@ -270,8 +270,7 @@ Chat scheduled tasks reach only the domains in Settings › Capabilities and
 cannot hold API keys. So plan searches run in a separate **cloud routine**
 ("Wayfare price scanner", Claude Code, with the `Diari/wayfare` repository
 and a cloud environment that has the SearchApi or HasData network secret). Its id is in
-Home `private`/`agent` as `scannerTriggerId`; the plan pages' "Check prices
-now" button fires it. In that routine, `$P` is `plugins/wayfare-claude` in
+Home `private`/`agent` as `scannerRoutineId`. In that routine, `$P` is `plugins/wayfare-claude` in
 the cloned repository. It does K steps 1, 3, 4 and 6 and section I for
 price-drop alerts, and keeps a run record (section L, `--mode scanner`, step
 names: `state`, `planSearch`, `planPages`, `changes`). A plan that is not due
@@ -281,6 +280,22 @@ message follows the same rule as the check skill's final step. When its run text
 `plan`, it checks and validates the request as the agent skill (steps 1 and
 2) says, searches that plan with `--plan <slug> --every-hours 0`, and
 reports on the request document.
+
+### The "Check prices now" button
+
+A page (and Claude) can start only tasks made with `create_trigger`. A
+routine made on the routines page or with the API refuses `fire_trigger`,
+so the button can never start the price scanner routine. It has its own
+on-demand task, "Wayfare price check (button)", made with `create_trigger`
+from a session in the cloud environment that holds the price key: no
+schedule, `create_new_session_on_fire: true`. Its id is in Home
+`private`/`agent` as `scannerTriggerId`; `planner.py build` copies it to
+each plan page. The daily check only looks at whether `scannerTriggerId` is
+set, to know that the searches run elsewhere.
+
+`fire_trigger` text arrives as a second message, after the task's prompt.
+The prompt must tell the run to wait for it: answer the first message with
+one short line, with no notification, and start when WAYFARE_REQUEST comes.
 
 ## Static fallback (no artifact tools)
 
