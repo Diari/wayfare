@@ -1,6 +1,6 @@
 ---
 name: wayfare-plan
-description: Plan a trip the user has NOT booked yet. Turn their own words (where, why, dates, who travels, flight times, stay wishes) into a Wayfare plan, ask only for what is missing, search live flight and hotel prices (Google Flights and Google Hotels via SearchApi), publish a plan Site, and keep watching the prices so the daily check alerts when they drop. Use when the user describes a trip they want to take, asks Wayfare to find flights and hotels, or asks to change, pause or stop a plan.
+description: Plan a trip the user has NOT booked yet. Turn their own words (where, why, dates, who travels, flight times, stay wishes) into a Wayfare plan, ask only for what is missing, search live flight and hotel prices (Google Flights and Google Hotels via SearchApi or HasData), publish a plan Site, and keep watching the prices so the daily check alerts when they drop. Use when the user describes a trip they want to take, asks Wayfare to find flights and hotels, or asks to change, pause or stop a plan.
 ---
 
 # Wayfare plan

@@ -97,9 +97,10 @@ error, keep the old fares and record `fares` as `failed` with the error.
 If Home has plans (dashboard-io.md K.1), do K steps 2, 3, 4 and 6 (no new
 pages in a scheduled run). If Home `private`/`agent` has a
 `scannerTriggerId`, skip step 3: the "Wayfare price scanner" routine does
-the searches (it runs in a cloud environment that holds the SearchApi key),
-and this check only rebuilds the plan pages from the stored prices. This needs SearchApi; on an error keep the old
-prices and record `plans` as `failed` with the error. A change for section I and step 6 is: a
+the searches (it runs in a cloud environment that holds the price keys),
+and this check only rebuilds the plan pages from the stored prices. This needs a SearchApi or HasData key;
+on an error use the search's output file (it keeps the old prices and says
+why on the page) and record `plans` as `failed` with the error. A change for section I and step 6 is: a
 new price-drop alert on a plan page (`plan_flight_drop`, `plan_stay_drop`,
 `plan_pref_drop`), a plan with no matching flight or stay any more
 (`plan_no_flights`, `plan_no_stays`), or a plan part that became booked.

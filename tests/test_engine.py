@@ -628,7 +628,7 @@ class NoMachineCredentials(unittest.TestCase):
 
     def test_claude_keys_module_returns_nothing(self):
         import keys
-        for s in ("searchapi", "aviationstack", "duffel"):
+        for s in ("searchapi", "hasdata", "aviationstack", "duffel"):
             self.assertEqual(keys.get(s), "")
 
 

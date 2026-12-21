@@ -1,11 +1,14 @@
 """Planner tests: plans for trips not booked yet. Run: python3 -m unittest discover -s tests"""
+import contextlib
 import copy
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timezone
+import urllib.error
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -13,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CP = ROOT / "plugins" / "wayfare-claude"
 FX = ROOT / "tests" / "fixtures" / "planner"
 sys.path.insert(0, str(CP / "scripts"))
+import hasdata as H  # noqa: E402
 import planner as P  # noqa: E402
 
 PLAN = json.loads((CP / "samples" / "plans.sample.json").read_text())["plans"][0]
@@ -251,8 +255,8 @@ class SearchErrors(unittest.TestCase):
 
         def boom(params):
             raise urllib.error.URLError("Tunnel connection failed: 403 Forbidden")
-        orig = P.searchapi_get
-        P.searchapi_get = boom
+        orig = P.searchapi_get, P.hasdata.get
+        P.searchapi_get = P.hasdata.get = boom
         try:
             with tempfile.TemporaryDirectory() as d:
                 d = Path(d)
@@ -262,7 +266,7 @@ class SearchErrors(unittest.TestCase):
                         "--out", str(d / "out.json"), "--every-hours", "0", "--now", "2026-10-22T08:00:00+00:00"])
                 out = json.loads((d / "out.json").read_text())[PLAN["id"]]
         finally:
-            P.searchapi_get = orig
+            P.searchapi_get, P.hasdata.get = orig
         self.assertIn("does not allow www.searchapi.io", out["lastError"])
         self.assertEqual(out["total"], rec["total"])                       # last good prices stay
         page = P.plan_page(PLAN, out, DAY2)
@@ -273,6 +277,116 @@ class SearchErrors(unittest.TestCase):
         rec = {"planId": PLAN["id"], "history": {}, "lastError": "blocked", "lastErrorAt": DAY1.isoformat()}
         page = P.plan_page(PLAN, rec, DAY1)
         self.assertEqual((page["error"], page["total"], page["alerts"]), ("blocked", None, []))
+
+
+def http_error(code, body):
+    return urllib.error.HTTPError("https://x", code, "x", {}, io.BytesIO(json.dumps(body).encode()))
+
+
+class HasData(unittest.TestCase):
+    """The second price provider. Fixtures are trimmed real answers."""
+    FX = ROOT / "tests" / "fixtures" / "hasdata"
+
+    def setUp(self):
+        self.orig = P.searchapi_get, P.hasdata.get, P.keys.usable
+
+    def tearDown(self):
+        P.searchapi_get, P.hasdata.get, P.keys.usable = self.orig
+
+    def fail_with(self, e):
+        def f(params):
+            raise e
+        return f
+
+    def answers(self, params):
+        name = "flights.json" if params["engine"] == "google_flights" else "hotels.json"
+        return H.answer(json.loads((self.FX / name).read_text()))
+
+    def test_requests(self):
+        path, q = H.request(P.flight_params(PLAN, "out", "AMS", "ALC"))
+        self.assertEqual(path, "/scrape/google/flights")
+        self.assertEqual((q["type"], q["departureId"], q["outboundDate"], q["adults"], q["children"], q["travelClass"]),
+                         ("oneWay", "AMS", "2027-06-10", 2, 2, "economy"))
+        self.assertNotIn("engine", q)
+        path, q = H.request(P.stay_params(PLAN))
+        self.assertEqual(path, "/scrape/google/hotels")
+        self.assertEqual((q["checkInDate"], q["hotelClass"], q["freeCancellation"], q["children"], q["childrenAges"]),
+                         ("2027-06-10", "4,5", "true", 2, "5,3"))
+        q = H.request({"engine": "google_flights", "travel_class": "premium_economy", "infants_on_lap": 1})[1]
+        self.assertEqual(q, {"travelClass": "premiumEconomy", "infantsOnLap": 1})
+
+    def test_flights_read_like_searchapi(self):
+        got = P.parse_flights(self.answers({"engine": "google_flights"}), "AMS", "ALC", "2027-06-10")
+        first = got[0]
+        self.assertEqual((first["dep"], first["arr"], first["flights"], first["price"], first["googleBest"]),
+                         ("06:45", "09:25", ["HV6143"], 464.0, True))        # HasData writes 6:45
+        late = next(o for o in got if o["flights"] == ["VY7909"])
+        self.assertEqual((late["arr"], late["arrNextDay"]), ("00:10", True))
+        self.assertTrue(all(P.HHMM.match(o["dep"]) and P.HHMM.match(o["arr"]) for o in got))
+
+    def test_stays_read_like_searchapi(self):
+        got = {o["name"]: o for o in P.parse_stays(self.answers({"engine": "google_hotels"}), 3, None)}
+        self.assertEqual((got["Pueblo Mascarat"]["total"], got["Pueblo Mascarat"]["type"]), (511.0, "vacation_rental"))
+        self.assertEqual(got["Hotel Boutique Galeon"]["stars"], 3)
+        self.assertNotIn("Pierre & Vacances Altea Beach Apartamentos", got)       # no rates
+
+    def run_search(self, *extra, prev=None, now="2026-12-22T08:00:00+00:00"):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "plans.json").write_text(json.dumps({"plans": [PLAN]}))
+            (d / "prev.json").write_text(json.dumps({"results": prev or {}}))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                P.main(["search", "--plans", str(d / "plans.json"), "--previous", str(d / "prev.json"),
+                        "--out", str(d / "out.json"), "--now", now, *extra])
+            return json.loads(out.getvalue()), json.loads((d / "out.json").read_text())
+
+    def test_used_when_searchapi_has_no_searches(self):
+        calls = []
+
+        def empty(params):
+            calls.append(params)
+            raise http_error(429, {"error": "You have used all of the searches for the month. Please upgrade."})
+        P.searchapi_get, P.hasdata.get = empty, self.answers
+        report, out = self.run_search()
+        self.assertIsNone(report["error"])
+        self.assertEqual(report["source"], "HasData")
+        self.assertIn("SearchApi: no searches left", report["fallback"])
+        self.assertEqual(len(calls), 1)                      # not asked again in this run
+        self.assertEqual(out[PLAN["id"]]["source"], "HasData")
+        self.assertIsNotNone(out[PLAN["id"]]["total"])
+
+    def test_searchapi_stays_first(self):
+        P.searchapi_get, P.hasdata.get = self.answers, self.fail_with(AssertionError("must not be asked"))
+        report, _ = self.run_search()
+        self.assertEqual((report["source"], report["fallback"]), ("SearchApi", None))
+
+    def test_both_fail_says_why_for_each(self):
+        P.searchapi_get = self.fail_with(http_error(429, {"error": "You have used all of the searches for the month."}))
+        P.hasdata.get = self.fail_with(http_error(403, {"message": "no credits"}))
+        report, out = self.run_search()
+        self.assertEqual(report["error"], "SearchApi: no searches left on this account (HTTP 429). "
+                                          "HasData: no searches left on this account (HTTP 403).")
+        self.assertEqual(out[PLAN["id"]]["lastError"], report["error"])
+
+    def test_other_errors_are_not_called_out_of_searches(self):
+        self.assertEqual(P.why_failed("hasdata", http_error(429, {"message": "Too fast."})), "HasData: HTTP 429, Too fast.")
+        self.assertIn("does not allow api.hasdata.com",
+                      P.why_failed("hasdata", http_error(403, "request blocked: no rule allows host")))
+
+    def test_no_key_sends_nothing(self):
+        P.keys.usable = lambda service: False
+        P.searchapi_get = P.hasdata.get = self.fail_with(AssertionError("must not be asked"))
+        report, _ = self.run_search()
+        self.assertIn("api.hasdata.com", report["error"])
+
+    def test_hasdata_prices_are_checked_every_3_days(self):
+        near = datetime(2027, 6, 1, 8, 0, tzinfo=timezone.utc)
+        for source, hours, want in (("HasData", 25, False), ("HasData", 72, True), ("SearchApi", 25, True)):
+            prev = {"checkedAt": (near - timedelta(hours=hours)).isoformat(), "source": source}
+            self.assertEqual(P.due(PLAN, prev, near, None), want, (source, hours))
+        prev = {"checkedAt": (near - timedelta(hours=1)).isoformat(), "source": "HasData"}
+        self.assertTrue(P.due(PLAN, prev, near, 0))          # "Check prices now" still works
 
 
 class HotelSearchFixes(unittest.TestCase):

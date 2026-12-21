@@ -199,6 +199,10 @@ nothing). The Claude plugin does not use it.
   - **SearchApi** (live fares, Google Flights engine): add an **API
     credential** for `www.searchapi.io`. The key never reaches Claude.
     100 free searches, then about $4 per 1,000.
+  - **HasData** (plan prices only, used when SearchApi cannot answer): add an
+    API credential for `api.hasdata.com` with the header `x-api-key` and no
+    prefix. The free plan has 1,000 credits a month: enough for one plan
+    checked every 3 days.
   - **Flight status** needs no key: Wayfare reads the public Flightradar24
     page. (Aviationstack is used only by the Codex plugin.)
   - **Weather** (Open-Meteo, free, no key): allow `api.open-meteo.com`,
@@ -206,8 +210,8 @@ nothing). The Claude plugin does not use it.
 - Duffel still works for fares (`--provider duffel`): add an API credential
   for `api.duffel.com`.
 - The Claude plugin never reads keys from your machine or from environment
-  variables. The Codex plugin reads `SEARCHAPI_API_KEY` and
-  `AVIATIONSTACK_ACCESS_KEY` from your environment and sends each key only to
+  variables. The Codex plugin reads `SEARCHAPI_API_KEY`,
+  `HASDATA_API_KEY` and `AVIATIONSTACK_ACCESS_KEY` from your environment and sends each key only to
   its own service.
 
 ## Privacy

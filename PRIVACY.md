@@ -70,6 +70,7 @@ what is needed:
 | Aviationstack (`aviationstack.com`) | your flight number | live flight status, Codex plugin only, with your key |
 | Flightradar24 (`flightradar24.com`) | your flight number (a public page is read) | live flight status without a key |
 | SearchApi (`searchapi.io`) | airports, dates, cabin, number of travellers; hotel name or place, dates, number of guests and children's ages | fare and stay price checks, and plans (trips not booked yet), only with your key |
+| HasData (`hasdata.com`) | the same as SearchApi | plans (trips not booked yet), when SearchApi cannot answer, only with your key |
 | Duffel (`duffel.com`) | airports, dates, cabin, number of travellers | fare checks, only if you choose Duffel and add your key |
 | Web search | city names and travel questions | the "Good to know" tab and stay suggestions |
 | GitHub (`github.com/Diari/wayfare`) | nothing personal; the plugin code is downloaded | Claude scheduled runs, where installed plugins are not loaded |

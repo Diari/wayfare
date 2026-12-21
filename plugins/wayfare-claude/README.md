@@ -70,6 +70,8 @@ So that you can see everything it runs, sends or fetches:
   - SearchApi (`www.searchapi.io`): airports, dates, cabin and number of
     travellers (Google Flights), and hotel name or place, dates, guests and
     children's ages (Google Hotels), for price checks and plans.
+  - HasData (`api.hasdata.com`): the same facts, for plans only, when
+    SearchApi cannot answer and you added a HasData key.
   - Duffel (`api.duffel.com`): only if you choose it for fare checks.
   - Web search: city names and travel questions, for guides and stay ideas.
 
@@ -80,7 +82,9 @@ So that you can see everything it runs, sends or fetches:
 Price checks and plans need your own SearchApi key (or Duffel key). Add it as an **API
 credential** on your Claude cloud environment, for `www.searchapi.io` (or
 `api.duffel.com`). The cloud environment's proxy adds the key to requests for
-that host, so the key never reaches Claude or Wayfare's scripts. Wayfare
+that host, so the key never reaches Claude or Wayfare's scripts. Plans can
+also use a HasData key: add it for `api.hasdata.com` with the header
+`x-api-key`. Wayfare
 never reads keys from your machine or environment. Live flight status needs
 no key: Wayfare reads the public Flightradar24 page. Never paste a key into a
 chat.

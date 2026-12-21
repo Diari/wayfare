@@ -1,0 +1,225 @@
+{
+ "bestFlights": [
+  {
+   "price": 464,
+   "type": "One way",
+   "totalDuration": 160,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 6:45"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 9:25"
+     },
+     "airline": "Transavia",
+     "flightNumber": "HV 6143"
+    }
+   ]
+  },
+  {
+   "price": 629,
+   "type": "One way",
+   "totalDuration": 160,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 10:15"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 12:55"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 7905"
+    }
+   ]
+  },
+  {
+   "price": 640,
+   "type": "One way",
+   "totalDuration": 160,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 12:30"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 15:10"
+     },
+     "airline": "Transavia",
+     "flightNumber": "HV 6147"
+    }
+   ]
+  }
+ ],
+ "otherFlights": [
+  {
+   "price": 587,
+   "type": "One way",
+   "totalDuration": 320,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 11:00"
+     },
+     "arrivalAirport": {
+      "id": "MAD",
+      "time": "2027-06-10 13:45"
+     },
+     "airline": "Air Europa",
+     "flightNumber": "UX 1098"
+    },
+    {
+     "departureAirport": {
+      "id": "MAD",
+      "time": "2027-06-10 15:10"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 16:20"
+     },
+     "airline": "Air Europa",
+     "flightNumber": "UX 4049"
+    }
+   ]
+  },
+  {
+   "price": 617,
+   "type": "One way",
+   "totalDuration": 324,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 18:35"
+     },
+     "arrivalAirport": {
+      "id": "BCN",
+      "time": "2027-06-10 20:55"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 1061"
+    },
+    {
+     "departureAirport": {
+      "id": "BCN",
+      "time": "2027-06-10 22:45"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 23:59"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 1314"
+    }
+   ]
+  },
+  {
+   "price": 629,
+   "type": "One way",
+   "totalDuration": 165,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 21:25"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-11 00:10"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 7909"
+    }
+   ]
+  },
+  {
+   "price": 640,
+   "type": "One way",
+   "totalDuration": 160,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 17:25"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 20:05"
+     },
+     "airline": "Transavia",
+     "flightNumber": "HV 6149"
+    }
+   ]
+  },
+  {
+   "price": 669,
+   "type": "One way",
+   "totalDuration": 259,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 19:40"
+     },
+     "arrivalAirport": {
+      "id": "BCN",
+      "time": "2027-06-10 22:00"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 1063"
+    },
+    {
+     "departureAirport": {
+      "id": "BCN",
+      "time": "2027-06-10 22:45"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 23:59"
+     },
+     "airline": "Vueling",
+     "flightNumber": "VY 1314"
+    }
+   ]
+  },
+  {
+   "price": 827,
+   "type": "One way",
+   "totalDuration": 300,
+   "flights": [
+    {
+     "departureAirport": {
+      "id": "AMS",
+      "time": "2027-06-10 7:00"
+     },
+     "arrivalAirport": {
+      "id": "ZRH",
+      "time": "2027-06-10 8:25"
+     },
+     "airline": "SWISS",
+     "flightNumber": "LX 737"
+    },
+    {
+     "departureAirport": {
+      "id": "ZRH",
+      "time": "2027-06-10 9:35"
+     },
+     "arrivalAirport": {
+      "id": "ALC",
+      "time": "2027-06-10 12:00"
+     },
+     "airline": "SWISS",
+     "flightNumber": "LX 2174"
+    }
+   ]
+  }
+ ]
+}

@@ -47,9 +47,10 @@ field it does not need, such as booking codes or prices.
 - **Contacts these services** (optional except Gmail and Sites): Open-Meteo
   (weather: city names and dates), Aviationstack (flight numbers), the public
   Flightradar24 page, SearchApi (Google Flights and Google Hotels: airports,
-  dates, travellers, hotel name and city) and web search. It never sends
+  dates, travellers, hotel name and city), HasData (the same facts, for plans
+  only, when SearchApi cannot answer) and web search. It never sends
   booking codes, prices, names or email content to them. Keys stay in your
-  environment (`SEARCHAPI_API_KEY`, `AVIATIONSTACK_ACCESS_KEY`) and go only to
+  environment (`SEARCHAPI_API_KEY`, `HASDATA_API_KEY`, `AVIATIONSTACK_ACCESS_KEY`) and go only to
   their own service.
 
 ## Privacy and terms
