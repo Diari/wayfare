@@ -155,6 +155,7 @@ cloud environment's proxy adds to requests for that service's host.
 | What | Service | How the key gets to the run |
 |------|---------|-----------------------------|
 | Live fares, stay prices and plan prices | SearchApi, Google Flights and Google Hotels engines (`www.searchapi.io`) | An **API credential** on the cloud environment for `www.searchapi.io` (Bearer). The agent proxy adds it to each request; the key never reaches Claude or the scripts. |
+| Plan prices when SearchApi cannot answer (optional) | HasData, Google Flights and Google Hotels (`api.hasdata.com`) | An API credential for `api.hasdata.com`: header `x-api-key`, no prefix. Free plan: 1,000 credits a month; one plan check is about 60-80. Fare and stay checks of booked trips do not use it. |
 | Fares with Duffel (optional) | Duffel (`api.duffel.com`) | An API credential for `api.duffel.com` (Bearer). |
 | Flight status | Public flight page (Flightradar24) | No key. The check skill reads the page with the web fetch tool. (Aviationstack takes its key in the URL, so the Claude version does not use it.) |
 | Weather | Open-Meteo (free, no key) | Allow `api.open-meteo.com`, `geocoding-api.open-meteo.com` and `archive-api.open-meteo.com` (Network access: Custom). |
@@ -221,7 +222,7 @@ Each plan has its own plan page; its url is in `index/plans`.
    It marks a leg or the stay as booked when a matching booking exists, so
    the search stops for that part; a plan with every part booked becomes
    `booked`.
-3. **Search** (needs SearchApi, section J):
+3. **Search** (needs a SearchApi or HasData key, section J):
 
    ```bash
    python3 "$P/scripts/planner.py" search --plans wayfare-work/plans.json \
@@ -231,9 +232,16 @@ Each plan has its own plan page; its url is in `index/plans`.
 
    Add `--plan <id> --every-hours 0` to check one plan now. Without these,
    a plan is checked when due (every 3 days while the trip is more than 60
-   days away, otherwise every day). On an error the report says why; keep
-   the old prices (copy `wayfare-work/db/home/private/planprices.json` to
-   `wayfare-work/planprices.json`) and go on.
+   days away, otherwise every day). It asks SearchApi first and changes to
+   HasData when SearchApi cannot answer; prices from HasData are checked
+   every 3 days, to stay inside its free plan. `source` in the report says
+   who answered, and `fallback` why the first one did not: put both in the
+   step's detail (the step is still `done`). When `error` is set, nobody
+   answered: the step is `failed`. The `--out` file then still holds the old
+   prices, plus the reason for the plan page, so use it as it is. Only if
+   the file was not written, copy
+   `wayfare-work/db/home/private/planprices.json` to
+   `wayfare-work/planprices.json`.
 4. **Build:**
 
    ```bash
@@ -261,7 +269,7 @@ Each plan has its own plan page; its url is in `index/plans`.
 Chat scheduled tasks reach only the domains in Settings › Capabilities and
 cannot hold API keys. So plan searches run in a separate **cloud routine**
 ("Wayfare price scanner", Claude Code, with the `Diari/wayfare` repository
-and a cloud environment that has the SearchApi network secret). Its id is in
+and a cloud environment that has the SearchApi or HasData network secret). Its id is in
 Home `private`/`agent` as `scannerTriggerId`; the plan pages' "Check prices
 now" button fires it. In that routine, `$P` is `plugins/wayfare-claude` in
 the cloned repository. It does K steps 1, 3, 4 and 6 and section I for

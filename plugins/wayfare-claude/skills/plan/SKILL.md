@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Plan a trip the user has NOT booked yet. Turn their own words (where, why, dates, who travels, flight times, stay wishes) into a Wayfare plan, ask only for what is missing, search live flight and hotel prices (Google Flights and Google Hotels via SearchApi), publish a plan page, and keep watching the prices so the daily check can alert when they drop. Use when the user runs /wayfare:plan, describes a trip they want to take, asks Wayfare to find flights and hotels, or asks to change, pause or stop a plan.
+description: Plan a trip the user has NOT booked yet. Turn their own words (where, why, dates, who travels, flight times, stay wishes) into a Wayfare plan, ask only for what is missing, search live flight and hotel prices (Google Flights and Google Hotels via SearchApi or HasData), publish a plan page, and keep watching the prices so the daily check can alert when they drop. Use when the user runs /wayfare:plan, describes a trip they want to take, asks Wayfare to find flights and hotels, or asks to change, pause or stop a plan.
 ---
 
 # Wayfare plan
@@ -90,7 +90,7 @@ python3 "$P/scripts/planner.py" validate --plans wayfare-work/plans.json
 ## 4. Search, build and publish
 
 dashboard-io.md section K, steps 2 to 6, with `--plan <id> --every-hours 0`
-for the search. If SearchApi is not set up (the search reports a key or
+for the search. If no price key is set up (the search reports a key or
 network error): still build and publish the plan page; it shows the wishes
 and links to Google Flights, Google Hotels and Booking.com, with no prices.
 Tell the user how to add the key (dashboard-io.md J) and that the daily

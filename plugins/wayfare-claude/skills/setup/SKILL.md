@@ -103,9 +103,11 @@ Claude and the background checks stay off, and skip to step 5. Read Home
 ## 4b. Live data keys (optional)
 
 Ask once: "Do you want price checks for flights and refundable stays? They
-need a SearchApi key (100 free searches)." On yes, explain dashboard-io.md J
+need a SearchApi key (100 free searches). For trips you plan but have not
+booked, a HasData key also works (free each month)." On yes, explain dashboard-io.md J
 in plain steps: where to get the key, and where to put it (an API
-credential for `www.searchapi.io` on the cloud environment, so the key never
+credential for `www.searchapi.io`, or for `api.hasdata.com` with the header
+`x-api-key`, on the cloud environment, so the key never
 reaches Claude). Also allow the three Open-Meteo hosts: weather is free and
 needs no key. Never ask the user to paste a key into the chat. Set
 `fareChecks: true` in the profile when they want price checks. Live flight

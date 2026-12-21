@@ -1,0 +1,150 @@
+{
+ "properties": [
+  {
+   "name": "Pueblo Mascarat",
+   "propertyToken": "ChkQ77mAqZHn_IlmGg0vZy8xMXNzZ2Mxd2Y4EAI",
+   "type": "vacation rental",
+   "link": "https://www.interhome.com/ES9740.763.2?partnerid=IH1000229&utm_source=google&utm_medium=hotelads&utm_content=ad&utm_campaign=",
+   "gpsCoordinates": {
+    "latitude": 38.631107330322266,
+    "longitude": 0.007499054539948702
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€511",
+    "extractedBeforeTaxesFees": 511
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€170",
+    "extractedBeforeTaxesFees": 170
+   },
+   "overallRating": 4.251948,
+   "reviews": 77
+  },
+  {
+   "name": "EXCLUSIVE APARTMENT IN CALPE",
+   "propertyToken": "ChoQssqN9YWxvO3PARoNL2cvMTFudzc1NGdyNhAC",
+   "type": "vacation rental",
+   "link": "https://www.expedia.com/Hotel.h136357056.Hotel-Information?mdpcid=META.HPA.WEB-ORGANIC.VR",
+   "gpsCoordinates": {
+    "latitude": 38.643699645996094,
+    "longitude": 0.03697799891233444
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€315",
+    "extractedBeforeTaxesFees": 315
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€105",
+    "extractedBeforeTaxesFees": 105
+   }
+  },
+  {
+   "name": "Hotel Boutique Galeon",
+   "propertyToken": "ChkIuPb7x9SXsdJJGg0vZy8xMWdmajZucXN0EAE",
+   "type": "hotel",
+   "link": "https://www.hotelboutiquegaleon.com/",
+   "gpsCoordinates": {
+    "latitude": 38.6442912,
+    "longitude": 0.0450112
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€299",
+    "extractedBeforeTaxesFees": 299
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€100",
+    "extractedBeforeTaxesFees": 100
+   },
+   "hotelClass": "3-star hotel",
+   "extractedHotelClass": 3,
+   "overallRating": 4.5,
+   "reviews": 218
+  },
+  {
+   "name": "Apartment/ flat - Altea",
+   "propertyToken": "ChkQ_pKM07CJ0dxgGg0vZy8xMXR4cW41cGQyEAI",
+   "type": "vacation rental",
+   "link": "https://www.freecancellations.com/search/F2d3QwdRGCYAWVcDVAkDQQsLXEtiQVAX?lat=38.62706&lng=-0.0156&language=en",
+   "gpsCoordinates": {
+    "latitude": 38.6270637512207,
+    "longitude": -0.015603000298142433
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€455",
+    "extractedBeforeTaxesFees": 455
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€152",
+    "extractedBeforeTaxesFees": 152
+   },
+   "overallRating": 5,
+   "reviews": 33
+  },
+  {
+   "name": "2-bedroom apartment in amazing Pueblo Mascarat with seaview.",
+   "propertyToken": "ChkQzOfswea4ifFrGg0vZy8xMXAyX2t5NTl6EAI",
+   "type": "vacation rental",
+   "link": "https://www.vrbo.com/pdp/lo/138652366?MDPCID=VRBO-META.HPA.WEB-ORGANIC.VR",
+   "gpsCoordinates": {
+    "latitude": 38.63339614868164,
+    "longitude": 0.00827299989759922
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€415",
+    "extractedBeforeTaxesFees": 415
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€138",
+    "extractedBeforeTaxesFees": 138
+   }
+  },
+  {
+   "name": "Pierre & Vacances Altea Beach Apartamentos",
+   "propertyToken": "ChgI5Y-G6ZuRu5r5ARoLL2cvMXRnZ3Z3NDUQAQ",
+   "type": "vacation rental",
+   "link": "https://www.pierreetvacances.com/es-es/fp_AKL_alquiler-apartamentos-altea-beach",
+   "gpsCoordinates": {
+    "latitude": 38.6306,
+    "longitude": -0.006314999999999999
+   },
+   "hotelClass": "3-star hotel",
+   "extractedHotelClass": 3,
+   "overallRating": 4.1,
+   "reviews": 660,
+   "noRatesAvailable": true
+  },
+  {
+   "name": "Rental apartment with patio & pool | Beach view",
+   "propertyToken": "ChoQudrloe_gp93GARoNL2cvMTF6MjFocmo0YxAC",
+   "type": "vacation rental",
+   "link": "https://www.freecancellations.com/search/F2ZyS1IHTXNRDVVVDVlSEgtYChxkEAFF?lat=38.66393&lng=0.04323&language=en",
+   "gpsCoordinates": {
+    "latitude": 38.66389846801758,
+    "longitude": 0.043230000883340836
+   },
+   "totalRate": {
+    "beforeTaxesFees": "€493",
+    "extractedBeforeTaxesFees": 493
+   },
+   "ratePerNight": {
+    "beforeTaxesFees": "€164",
+    "extractedBeforeTaxesFees": 164
+   },
+   "overallRating": 4.923077,
+   "reviews": 13
+  },
+  {
+   "name": "El jardin Botánico Villa de lujo frente al mar",
+   "propertyToken": "ChoIpfj4q5m8k6CRARoNL2cvMTFwenlxbXliNRAB",
+   "type": "hotel",
+   "link": "https://jardinbotanicovillaluz.top/",
+   "gpsCoordinates": {
+    "latitude": 38.6279155,
+    "longitude": -0.0146476
+   },
+   "overallRating": 4.9,
+   "reviews": 40,
+   "noRatesAvailable": true
+  }
+ ]
+}

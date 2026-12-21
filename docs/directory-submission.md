@@ -43,8 +43,9 @@ your GitHub account connected on claude.ai with push access to
      optional and limited: Open-Meteo (city names and dates, for weather),
      SearchApi (airports,
      dates, cabin, travellers; hotel name, city, dates, guests; the key is
-     an API credential on the user's cloud environment), Duffel (only if
-     chosen, same way), public
+     an API credential on the user's cloud environment), HasData (the same
+     facts, for plans, when SearchApi cannot answer, same way), Duffel (only
+     if chosen, same way), public
      Flightradar24 pages and web search. Never booking codes, names, prices
      or email content. It also downloads its own code from
      github.com/Diari/wayfare in scheduled runs.

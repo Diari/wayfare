@@ -17,7 +17,7 @@ By installing or using it you agree to these terms and to that license.
 3. **Your accounts and services.** Wayfare runs in your own Claude, ChatGPT or
    Codex account and uses the connectors, plugins and API keys that you set
    up. Their terms, limits and costs apply to you. Optional services
-   (SearchApi, Aviationstack, Duffel) may charge you; you are responsible for
+   (SearchApi, HasData, Aviationstack, Duffel) may charge you; you are responsible for
    those costs.
 4. **Sharing.** You decide who can open your trip pages. Do not share them
    with people who should not see your travel plans.

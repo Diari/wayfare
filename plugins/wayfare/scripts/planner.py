@@ -3,22 +3,25 @@
 
 A plan holds what you want: where and why, dates, who travels, flight times
 and stay wishes. The planner searches Google Flights and Google Hotels
-(through SearchApi), keeps a price history, and raises an alert when a price
-drops. It never books or pays: you book yourself, then the plan becomes a
-normal trip when the booking emails arrive.
+(through SearchApi, or HasData when SearchApi cannot answer), keeps a price
+history, and raises an alert when a price drops. It never books or pays: you
+book yourself, then the plan becomes a normal trip when the booking emails
+arrive.
 
 Commands
   validate   Check plans.json.
   search     Search prices for due plans and update the price state
-             (needs SearchApi; see keys.py and dashboard-io.md J).
+             (needs a SearchApi or HasData key; see keys.py).
   reconcile  Mark plan parts as booked when matching bookings exist.
   build      Write the plan page batches and Home's index/plans.
   link       Print search links for one plan (no network).
 
-Cost: about 4-7 SearchApi searches per plan per check (one per flight leg
+Cost: about 4-7 searches per plan per check (one per flight leg
 and airport pair, one to three for stays, one more when few stays are found
 near the place, one per preferred stay that is missing). Plans more than 60
-days away are checked every 3 days, closer plans every day.
+days away are checked every 3 days, closer plans every day. Prices from
+HasData are checked every 3 days at most, to stay inside its free plan
+(about 60-80 credits per check, of 1,000 a month).
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import hasdata
 import keys
 import wayfare as W
 
@@ -44,6 +48,7 @@ STATUSES = {"watching", "paused", "booked", "ended"}
 HISTORY_MAX = 90
 TOP_FLIGHTS = 5
 TOP_STAYS = 6
+HASDATA_EVERY_HOURS = 72
 MIN_STAY_RESULTS = 3    # fewer than this near the place: search the whole city too
 DEFAULT_ALERTS = {"minDropAmount": 20, "minDropPercent": 5}
 HHMM = re.compile(r"^\d{2}:\d{2}$")
@@ -169,6 +174,65 @@ def searchapi_get(params: dict, timeout: float = 60.0) -> dict:
     url = SEARCHAPI + "?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as r:
         return json.loads(r.read().decode())
+
+
+class SearchFailed(Exception):
+    """No provider could answer. The message says why, for each one."""
+
+
+# Looked up at call time, so tests can replace the functions.
+PROVIDERS = {"searchapi": ("SearchApi", "www.searchapi.io", lambda q: searchapi_get(q)),
+             "hasdata": ("HasData", hasdata.HOST, lambda q: hasdata.get(q))}
+
+
+def why_failed(provider: str, e: Exception) -> str:
+    """One sentence for the user, from a provider's error."""
+    name, host, _ = PROVIDERS[provider]
+    blocked = f"{name}: this run's network does not allow {host}. {keys.missing(provider, host)}"
+    if not isinstance(e, urllib.error.HTTPError):
+        if "403" in str(e) or "Tunnel" in str(e):
+            return blocked
+        return f"{name}: cannot reach {host} ({e})."
+    body = e.read().decode(errors="replace")
+    try:
+        d = json.loads(body)
+        said = str(d.get("error") or d.get("message") or "") if isinstance(d, dict) else ""
+    except ValueError:
+        said = ""
+    if "request blocked" in body or "no rule allows" in body:
+        return blocked
+    # Out of searches: SearchApi says 429 and explains, HasData says 403.
+    if (provider == "searchapi" and e.code == 429 and "used all" in said) or (provider == "hasdata" and e.code == 403):
+        return f"{name}: no searches left on this account (HTTP {e.code})."
+    if e.code in (401, 403):
+        return f"{name}: HTTP {e.code}. {keys.missing(provider, host)}"
+    return f"{name}: HTTP {e.code}" + (f", {said[:160].rstrip('.')}." if said else ".")
+
+
+class Fetcher:
+    """Ask the first provider; when it fails, use the next one for the rest of the run."""
+
+    def __init__(self, order: list[str]):
+        self.left, self.problems, self.used = list(order), [], []
+
+    def __call__(self, params: dict) -> dict:
+        while self.left:
+            provider = self.left[0]
+            name, host, get = PROVIDERS[provider]
+            if not keys.usable(provider):
+                self.problems.append(keys.missing(provider, host))
+                self.left.pop(0)
+                continue
+            try:
+                resp = get(params)
+            except (urllib.error.URLError, OSError, ValueError) as e:   # URLError covers HTTPError
+                self.problems.append(why_failed(provider, e))
+                self.left.pop(0)
+                continue
+            if name not in self.used:
+                self.used.append(name)
+            return resp
+        raise SearchFailed(" ".join(self.problems))
 
 
 def flight_params(p: dict, leg: str, frm: str, to: str) -> dict:
@@ -410,6 +474,8 @@ def due(p: dict, prev: dict | None, now: datetime, every_hours: float | None) ->
     if every_hours is None:
         days_away = (date.fromisoformat(plan_start(p)) - now.date()).days
         every_hours = 72 if days_away > 60 else 20
+        if "HasData" in (prev.get("source") or ""):
+            every_hours = max(every_hours, HASDATA_EVERY_HOURS)
     last = datetime.fromisoformat(prev["checkedAt"])
     return now - last >= timedelta(hours=every_hours) - W.SCHEDULE_SLACK
 
@@ -830,7 +896,8 @@ def cmd_search(a) -> int:
         print("\n".join(errs)); return 1
     prices = load_prices(a.previous)
     now = W.get_now(a.now)
-    fetch = fixture_fetch(a.fixtures) if a.fixtures else searchapi_get
+    fetch = fixture_fetch(a.fixtures) if a.fixtures else Fetcher(
+        ["searchapi", "hasdata"] if a.provider == "auto" else [a.provider])
     near = (lambda place: None) if a.fixtures else geocode
     report = {"checked": [], "skipped": [], "searches": 0, "error": None}
     for p in plans:
@@ -843,13 +910,8 @@ def cmd_search(a) -> int:
             report["skipped"].append(p["id"] + " (search limit)"); continue
         try:
             rec, used = search_plan(p, prev, now, fetch, near)
-        except urllib.error.HTTPError as e:
-            report["error"] = f"SearchApi answered HTTP {e.code}." + (
-                " " + keys.missing("searchapi", "www.searchapi.io") if e.code in (401, 403) else "")
-        except (urllib.error.URLError, TimeoutError, OSError) as e:
-            blocked = "403" in str(e) or "Tunnel" in str(e)
-            report["error"] = ("This run's network does not allow www.searchapi.io. " if blocked else
-                               f"Cannot reach SearchApi ({e}). ") + keys.missing("searchapi", "www.searchapi.io")
+        except SearchFailed as e:
+            report["error"] = str(e)
         if report["error"]:
             # Keep the last good prices; say on the page why this check failed.
             for q in plans:
@@ -859,6 +921,9 @@ def cmd_search(a) -> int:
                     prices[q["id"]] = old
             break
         rec.pop("lastError", None); rec.pop("lastErrorAt", None)
+        if not a.fixtures:
+            rec["source"] = " and ".join(fetch.used)
+            report["source"], report["fallback"] = rec["source"], " ".join(fetch.problems) or None
         prices[p["id"]] = rec
         report["searches"] += used
         report["checked"].append({"plan": p["id"], "total": rec["total"],
@@ -998,7 +1063,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("search")
     s.add_argument("--plans", required=True); s.add_argument("--previous"); s.add_argument("--out", required=True)
     s.add_argument("--plan", help="only this plan id"); s.add_argument("--now")
-    s.add_argument("--every-hours", type=float, default=None, help="default: 72 h if the trip is over 60 days away, else 20 h; 0 = now")
+    s.add_argument("--every-hours", type=float, default=None, help="default: 72 h if the trip is over 60 days away or the last prices came from HasData, else 20 h; 0 = now")
+    s.add_argument("--provider", choices=["auto", "searchapi", "hasdata"], default="auto",
+                   help="auto: SearchApi, then HasData when SearchApi cannot answer")
     s.add_argument("--max-searches", type=int, default=12); s.add_argument("--fixtures", help=argparse.SUPPRESS)
     s.set_defaults(f=cmd_search)
     r = sub.add_parser("reconcile"); r.add_argument("--plans", required=True); r.add_argument("--bookings", required=True)
